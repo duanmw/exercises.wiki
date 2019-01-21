@@ -1,9 +1,144 @@
-> Register.vue
-
+> Login.vue  
 ```vue
 <template>
   <div class="box">
-    <h2>注册</h2>
+    <h2 class="align-center">登录</h2>
+
+    <mu-text-field
+      full-width
+      label="邮箱"
+      @blur="checkEmail()"
+      label-float
+      hintText="请输入邮箱"
+      type="email"
+      icon="email"
+      v-model="email"
+      :errorText="errorEmailMsg"
+    />
+    <br>
+    <mu-text-field
+      full-width
+      label="密码"
+      label-float
+      hintText="请输入密码"
+      type="password"
+      icon="locked"
+      v-model="password"
+      @blur="checkPassword()"
+      :errorText="errorPasswordMsg"
+    />
+
+    <div class="register-btn">
+      <mu-button color="primary" @click="register" full-width>登录</mu-button>
+    </div>
+    <div class="align-center pd20">
+      <router-link to="/register">前往注册</router-link>
+      <div class="separate"></div>
+      <router-link to="/register">忘记密码</router-link>
+    </div>
+    <div v-show="false">{{isEmail}}{{isPassword}}</div>
+    <!-- 页面必须引用计算属性，否则计算属性里的方法不执行 -->
+  </div>
+  <!-- </mu-col> -->
+  <!-- </mu-row> -->
+</template>
+<script>
+export default {
+  data() {
+    return {
+      email: '',
+      password: '',
+      errorEmailMsg: '',
+      errorPasswordMsg: '',
+      controll: true, // 控制“获取”按钮禁用状态
+      verifyBtn: '获取',
+    };
+  },
+  methods: {
+    register() {
+      this.checkEmail();
+      this.checkVCode();
+      this.checkPassword();
+      if (this.isEmail && this.isVCode && this.isPassword) {
+        this.$toast.info('注册');
+      } else this.$toast.warning('未注册');
+    },
+    checkEmail() {
+      // console.log(value);
+      if (this.isEmail) {
+        this.errorEmailMsg = '';
+      } else {
+        this.errorEmailMsg = '邮箱格式不正确';
+      }
+    },
+    checkPassword() {
+      if (this.isPassword) {
+        this.errorPasswordMsg = '';
+      } else {
+        this.errorPasswordMsg = '密码必须为6-10位';
+      }
+    },
+  },
+
+  computed: {
+    isEmail() {
+      // 根据email值的变化返回bool值
+      const emailReg = /^([A-Za-z0-9_\-\.])+\@([A-Za-z0-9_\-\.])+\.([A-Za-z]{2,4})$/;
+      if (emailReg.test(this.email)) {
+        // 邮箱格式正确为true，错误为false
+        this.errorEmailMsg = ''; // 邮箱格式正确时，清除错误提示
+        return true;
+      }
+      return false;
+    },
+    isPassword() {
+      // 根据输入密码password返回返回bool值
+      if (this.password) {
+        if (this.password.length >= 6 && this.password.length <= 10) {
+          this.errorPasswordMsg = ''; // 密码格式正确时，清除错误提示
+          return true;
+        }
+        this.errorPasswordMsg = '密码必须为6-10位';
+        return false;
+      }
+      return false;
+    },
+  },
+  created() {
+    // this.tableData = this.tableData1[0]
+  },
+};
+</script>
+
+<style lang="less" scoped>
+.box {
+  .register-btn {
+    // padding: 4%;
+  }
+}
+@media screen and (min-width: 300px) and (max-width: 380px) {
+  .box {
+    padding: 6%;
+    // width: 94%;
+    min-width: 320px;
+  }
+}
+@media screen and (min-width: 381px) {
+  .box {
+    padding: 3%;
+    width: 380px;
+    border: 1px solid rgb(204, 219, 235);
+    margin: 0 auto;
+  }
+}
+</style>
+
+```
+> Register.vue  
+```vue
+<template>
+  <div class="box">
+    <h2 class="align-center">注册</h2>
     <div class="left-box">
       <mu-text-field
         full-width
@@ -86,6 +221,9 @@
     </div>
     <div class="register-btn">
       <mu-button color="primary" @click="register" full-width>注册</mu-button>
+    </div>
+    <div class="align-center pd20">
+      <router-link to="/login">前往登录</router-link>
     </div>
     <div v-show="false">{{isEmail}}{{isVCode}} {{isPassword}}</div>
     <!-- 页面必须引用计算属性，否则计算属性里的方法不执行 -->
@@ -208,13 +346,13 @@ export default {
   }
 
   .register-btn {
-    padding: 0 4%;
+    padding: 4%;
   }
 }
 @media screen and (min-width: 300px) and (max-width: 380px) {
   .box {
-    padding: 1%;
-    width: 98%;
+    padding: 2%;
+    // width: 98%;
     min-width: 320px;
   }
 }
@@ -226,9 +364,8 @@ export default {
   }
 }
 
-@media screen and (max-width: 1000px) and (min-width: 700px) {
-}
 </style>
+
 ```
 
 > App.vue  
